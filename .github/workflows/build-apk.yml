@@ -42,12 +42,223 @@ jobs:
           cd app
           cat > manifest.py <<'PY'
           p = 'android/app/src/main/AndroidManifest.xml'
-          perms = ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','WAKE_LOCK','RECEIVE_BOOT_COMPLETED','VIBRATE','USE_FULL_SCREEN_INTENT']
+          perms = ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','WAKE_LOCK','RECEIVE_BOOT_COMPLETED','VIBRATE','USE_FULL_SCREEN_INTENT','REQUEST_IGNORE_BATTERY_OPTIMIZATIONS']
           add = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % x for x in perms)
+          RCV = '<receiver android:name=".AlarmReceiver" android:exported="false" /><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>'
           s = open(p, encoding='utf-8').read()
-          open(p, 'w', encoding='utf-8').write(s.replace('<application', add + '    <application', 1))
+          open(p, 'w', encoding='utf-8').write(s.replace('<application', add + '    <application', 1).replace('</application>', RCV + '</application>', 1))
           PY
           python3 manifest.py
+          J=android/app/src/main/java/ma/achfri/modakkirati
+          mkdir -p $J
+          cat > $J/MainActivity.java <<'JAVA'
+          package ma.achfri.modakkirati;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle b) { registerPlugin(AlarmPlugin.class); super.onCreate(b); }
+          }
+          JAVA
+          cat > $J/AlarmPlugin.java <<'JAVA'
+          package ma.achfri.modakkirati;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          @CapacitorPlugin(name = "Alarm")
+          public class AlarmPlugin extends Plugin {
+            @PluginMethod
+            public void schedule(PluginCall call) {
+              try {
+                JSArray a = call.getArray("items");
+                if (a == null) a = new JSArray();
+                AlarmHelper.setAll(getContext(), a);
+                call.resolve();
+              } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            }
+            @PluginMethod
+            public void ignoreBattery(PluginCall call) {
+              try {
+                Context c = getContext();
+                PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+                if (Build.VERSION.SDK_INT >= 23 && !pm.isIgnoringBatteryOptimizations(c.getPackageName())) {
+                  Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + c.getPackageName()));
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  c.startActivity(i);
+                }
+              } catch (Exception e) {}
+              call.resolve();
+            }
+          }
+          JAVA
+          cat > $J/BootReceiver.java <<'JAVA'
+          package ma.achfri.modakkirati;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class BootReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) { AlarmHelper.scheduleNext(c); }
+          }
+          JAVA
+          cat > $J/AlarmReceiver.java <<'JAVA'
+          package ma.achfri.modakkirati;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          public class AlarmReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) {
+              BroadcastReceiver.PendingResult pr = goAsync();
+              AlarmHelper.fire(c, pr);
+            }
+          }
+          JAVA
+          cat > $J/AlarmHelper.java <<'JAVA'
+          package ma.achfri.modakkirati;
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.res.AssetFileDescriptor;
+          import android.media.AudioAttributes;
+          import android.media.AudioManager;
+          import android.media.MediaPlayer;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import androidx.core.app.NotificationCompat;
+          import java.util.ArrayList;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          public class AlarmHelper {
+            static final String PREF = "alarms";
+            static final String CH = "alarm_v1";
+            static MediaPlayer mp;
+            static JSONArray load(Context c) {
+              try { return new JSONArray(c.getSharedPreferences(PREF, 0).getString("items", "[]")); }
+              catch (Exception e) { return new JSONArray(); }
+            }
+            static void save(Context c, JSONArray a) {
+              c.getSharedPreferences(PREF, 0).edit().putString("items", a.toString()).apply();
+            }
+            static void setAll(Context c, JSONArray items) { save(c, items); scheduleNext(c); }
+            static PendingIntent trigger(Context c) {
+              return PendingIntent.getBroadcast(c, 7001, new Intent(c, AlarmReceiver.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            }
+            static void scheduleNext(Context c) {
+              try {
+                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                am.cancel(trigger(c));
+                long now = System.currentTimeMillis(), min = Long.MAX_VALUE;
+                JSONArray a = load(c);
+                for (int i = 0; i < a.length(); i++) {
+                  JSONObject o = a.optJSONObject(i);
+                  if (o == null) continue;
+                  long t = o.optLong("at");
+                  if (t > now && t < min) min = t;
+                }
+                if (min == Long.MAX_VALUE) return;
+                PendingIntent show = PendingIntent.getActivity(c, 7002, new Intent(c, MainActivity.class),
+                  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(min, show), trigger(c));
+              } catch (Throwable e) {}
+            }
+            static void done(BroadcastReceiver.PendingResult pr) {
+              try { if (pr != null) pr.finish(); } catch (Throwable e) {}
+            }
+            static void fire(final Context c, final BroadcastReceiver.PendingResult pr) {
+              try {
+                long now = System.currentTimeMillis();
+                JSONArray all = load(c), rest = new JSONArray();
+                ArrayList<JSONObject> due = new ArrayList<JSONObject>();
+                for (int i = 0; i < all.length(); i++) {
+                  JSONObject o = all.optJSONObject(i);
+                  if (o == null) continue;
+                  long t = o.optLong("at");
+                  if (t > now + 1500) rest.put(o);
+                  else if (t > now - 600000) due.add(o);
+                }
+                save(c, rest);
+                scheduleNext(c);
+                if (due.isEmpty()) { done(pr); return; }
+                notifyAll(c, due);
+                play(c, due.get(0).optInt("tn", 1));
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                  public void run() { stop(); done(pr); }
+                }, 8000);
+              } catch (Throwable e) { done(pr); }
+            }
+            static void notifyAll(Context c, ArrayList<JSONObject> due) {
+              NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(CH, "تنبيهات مذكّرتي", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null);
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{0, 600, 300, 600});
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+              }
+              Intent li = new Intent(c, MainActivity.class);
+              li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+              PendingIntent pi = PendingIntent.getActivity(c, 7003, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              for (JSONObject o : due) {
+                NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH)
+                  .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                  .setContentTitle(o.optString("title", "مذكّرتي"))
+                  .setContentText("مذكّرتي")
+                  .setPriority(NotificationCompat.PRIORITY_MAX)
+                  .setCategory(NotificationCompat.CATEGORY_ALARM)
+                  .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                  .setVibrate(new long[]{0, 600, 300, 600})
+                  .setAutoCancel(true)
+                  .setContentIntent(pi)
+                  .setFullScreenIntent(pi, true);
+                nm.notify(o.optInt("id"), b.build());
+              }
+            }
+            static void play(Context c, int tn) {
+              try {
+                stop();
+                try {
+                  AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+                  int mx = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+                  int min = (int) Math.ceil(mx * 0.6);
+                  if (am.getStreamVolume(AudioManager.STREAM_ALARM) < min) am.setStreamVolume(AudioManager.STREAM_ALARM, min, 0);
+                } catch (Throwable e) {}
+                int rid = c.getResources().getIdentifier("tone" + tn, "raw", c.getPackageName());
+                if (rid == 0) rid = c.getResources().getIdentifier("tone1", "raw", c.getPackageName());
+                AssetFileDescriptor afd = c.getResources().openRawResourceFd(rid);
+                MediaPlayer m = new MediaPlayer();
+                m.setAudioAttributes(new AudioAttributes.Builder()
+                  .setUsage(AudioAttributes.USAGE_ALARM)
+                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                m.setWakeMode(c, PowerManager.PARTIAL_WAKE_LOCK);
+                m.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+                m.setLooping(true);
+                m.prepare();
+                m.start();
+                mp = m;
+              } catch (Throwable e) {}
+            }
+            static void stop() {
+              try { if (mp != null) { mp.stop(); mp.release(); } } catch (Throwable e) {}
+              mp = null;
+            }
+          }
+          JAVA
           cat > tones.py <<'PY'
           import wave, math, struct, os
           T = [[[880,880,.18,.07],[660,660,.18,.07]],8],[[[523,523,.15,.03],[659,659,.15,.03],[784,784,.15,.03],[1047,1047,.3,.3]],4],[[[1318,1318,.5,.1],[1046,1046,.7,.5]],3],[[[600,1000,.5,0],[1000,600,.5,0]],4],[[[1000,1000,.12,.08],[1000,1000,.12,.08],[1000,1000,.12,.58]],5]
@@ -69,6 +280,45 @@ jobs:
               w.writeframes(b''.join(struct.pack('<h', v) for v in out)); w.close()
           PY
           python3 tones.py
+          pip install pillow
+          cat > icon.py <<'PY'
+          from PIL import Image, ImageDraw
+          import math, os
+          def C(n, bg, R_, W_, shape='sq'):
+              N = n * 4
+              im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+              if bg:
+                  g = Image.new('RGBA', (N, N)); px = g.load()
+                  for y in range(N):
+                      for x in range(N):
+                          t = (x + y) / (2 * N); px[x, y] = (255, int(92 + 55 * t), int(115 - 10 * t), 255)
+                  m = Image.new('L', (N, N), 0); dm = ImageDraw.Draw(m)
+                  if shape == 'ci': dm.ellipse((0, 0, N - 1, N - 1), fill=255)
+                  else: dm.rounded_rectangle((0, 0, N - 1, N - 1), radius=int(N * .22), fill=255)
+                  im.paste(g, (0, 0), m)
+              d = ImageDraw.Draw(im)
+              R = N * R_; w = N * W_; cx = cy = N / 2
+              d.arc((cx - R, cy - R, cx + R, cy + R), 40, 320, fill='white', width=int(w))
+              rm = R - w / 2
+              for a in (40, 320):
+                  x = cx + rm * math.cos(math.radians(a)); y = cy + rm * math.sin(math.radians(a))
+                  d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill='white')
+              return im.resize((n, n), Image.LANCZOS)
+          if __name__ == '__main__':
+              res = 'android/app/src/main/res'
+              for dn, fs, ls in [('mdpi', 108, 48), ('hdpi', 162, 72), ('xhdpi', 216, 96), ('xxhdpi', 324, 144), ('xxxhdpi', 432, 192)]:
+                  p = '%s/mipmap-%s' % (res, dn); os.makedirs(p, exist_ok=True)
+                  for f in os.listdir(p):
+                      if f.startswith('ic_launcher'): os.remove(p + '/' + f)
+                  C(fs, 0, .27, .115).save(p + '/ic_launcher_foreground.png')
+                  C(ls, 1, .30, .13, 'sq').save(p + '/ic_launcher.png')
+                  C(ls, 1, .30, .13, 'ci').save(p + '/ic_launcher_round.png')
+              os.makedirs(res + '/mipmap-anydpi-v26', exist_ok=True)
+              ad = '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>'
+              for f in ('ic_launcher.xml', 'ic_launcher_round.xml'): open(res + '/mipmap-anydpi-v26/' + f, 'w').write(ad)
+              open(res + '/values/ic_launcher_background.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#FF6277</color></resources>')
+          PY
+          python3 icon.py
           npx cap sync android
       - name: Build debug APK
         run: |
