@@ -1,72 +1,120 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مذكّرتي</title>
-<meta name="claude:search" content="تطبيق عربي للتذكير بالمواعيد المتكررة، تتبع الديون (دفع، نقص، إلغاء، الباقي)، ومتابعة شرائح SIM (الصلاحية والشحن) مع تنبيه صوتي. يشبه تطبيق منبه ومفكرة."><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="تطبيق عربي ملون للتذكير بالمواعيد المتكررة، تتبع الديون (دفع، نقص، إلغاء، الباقي)، ومتابعة شرائح SIM (الصلاحية والشحن) مع إشعارات تعمل والهاتف مقفل. قائمة جانبية عصرية. يشبه تطبيق منبه ومفكرة.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f7f9;--c:#fff;--t:#1b1f24;--m:#667;--p:#0f766e;--d:#c0392b;--b:#dde1e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181c;--c:#1f242a;--t:#eceff3;--m:#9aa;--b:#333a42}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,sans-serif;padding:12px;max-width:640px;margin-inline:auto}
-nav{display:flex;gap:6px;margin:8px 0}nav button{flex:1}
-button,input,select{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--b);background:var(--c);color:var(--t)}
-button{cursor:pointer}button.on,button.p{background:var(--p);color:#fff;border-color:var(--p)}button.d{color:var(--d)}
-.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;margin:10px 0}
+:root{--bg:#f1f8f4;--c:#fff;--t:#1b1f24;--m:#667;--p:#10b981;--d:#e11d48;--b:#e3e9e6;--ic:#d8f5e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a16;--c:#1b2621;--t:#eceff3;--m:#9ab;--b:#2c3a33;--ic:#1f4d36}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--t);font-family:system-ui,sans-serif;padding:10px 12px 40px;max-width:640px;margin-inline:auto}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#10b981,#06b6d4 55%,#8b5cf6);box-shadow:0 6px 18px rgba(16,185,129,.3)}
+.bar .tt{flex:1;display:flex;flex-direction:column}.bar b{font-size:18px}.bar small{color:#ffffffcc}
+.bar button{background:#ffffff33;border:0;color:#fff;width:42px;height:42px;font-size:20px;padding:0;border-radius:14px}
+#ov{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:.25s;z-index:8}
+#dr{position:fixed;top:0;bottom:0;right:0;width:min(290px,82vw);background:var(--c);z-index:9;transform:translateX(105%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 14px;border-radius:24px 0 0 24px;overflow:auto;box-shadow:-8px 0 30px #0004}
+body.mo #dr{transform:none}body.mo #ov{opacity:1;pointer-events:auto}
+.dh{display:flex;gap:10px;align-items:center;padding:14px;margin-bottom:12px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#10b981,#8b5cf6)}.dh small{color:#ffffffd0;display:block}
+.mi{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0;padding:10px;text-align:start;border:0;border-radius:14px;background:transparent;font-size:16px}
+.mi.on{background:color-mix(in srgb,var(--a) 16%,transparent);font-weight:700;color:var(--a)}
+.mi .ic{background:color-mix(in srgb,var(--a) 18%,var(--ic))}
+.ic{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ic);font-size:18px;margin-inline-end:8px;flex:none}
+hr{border:0;border-top:1px solid var(--b);margin:12px 0}
+button,input,select{font:inherit;padding:9px;border-radius:12px;border:1px solid var(--b);background:var(--c);color:var(--t)}
+button{cursor:pointer}button.p{background:var(--a,var(--p));color:#fff;border-color:transparent;font-weight:600}button.d{color:var(--d)}
+.card{background:var(--c);border:1px solid var(--b);border-inline-start:6px solid var(--a,var(--p));border-radius:16px;padding:12px;margin:12px 0;box-shadow:0 3px 10px #0000000d}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.row>*{flex:1;min-width:110px}
-small{color:var(--m)}.late{color:var(--d);font-weight:600}h3{margin:0 0 4px}.top{display:flex;justify-content:space-between;align-items:center}
+small{color:var(--m)}.late{color:var(--d);font-weight:700}h3{margin:0 0 6px;display:flex;align-items:center}
+.chips button{font-size:13px;padding:6px 9px;border-radius:99px;background:var(--ic);border-color:transparent;flex:none;min-width:0}
 </style></head><body>
-<div class="top"><div><h2 style="margin:0">🔔 مذكّرتي</h2><small id="sy">محلي فقط</small></div><button id="gv" onclick="G()"></button></div>
-<nav><button onclick="T('r')" id="tr">المواعيد</button><button onclick="T('d')" id="td">الديون</button><button onclick="T('s')" id="ts">الشرائح</button><button onclick="T('l')" id="tl">قائمة</button></nav>
+<div class="bar"><button onclick="M(1)" aria-label="القائمة">☰</button><div class="tt"><b id="ttl"></b><small id="sy">محلي فقط</small></div><button id="gv" onclick="G()" aria-label="الصوت"></button></div>
+<div id="ov" onclick="M(0)"></div>
+<aside id="dr"><div class="dh"><span class="ic" style="background:#ffffff40">🔔</span><div><b>مذكّرتي</b><small>ما غادي تنسى والو</small></div></div><div id="dm"></div></aside>
 <div id="v"></div>
 <script>
 let S={r:[],d:[],s:[],l:[],snd:true,tab:'r'};
 try{const x=localStorage.getItem('tk1');if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
 let DB=null,cT=null,SYN='محلي فقط';
-const save=()=>{S.at=Date.now();try{localStorage.setItem('tk1',JSON.stringify(S))}catch(e){}push()};
+const TB={r:['⏰','المواعيد','#8b5cf6'],d:['💰','الديون','#f59e0b'],s:['📱','الشرائح','#0ea5e9'],l:['🛒','قائمة','#10b981']};
+const save=()=>{S.at=Date.now();try{localStorage.setItem('tk1',JSON.stringify(S))}catch(e){}push();sched()};
 function ss(){const e=document.getElementById('sy');if(e)e.textContent=SYN}
 function push(){if(!DB)return;clearTimeout(cT);cT=setTimeout(async()=>{try{await DB.doc('app/state').set({json:JSON.stringify(S),at:S.at});SYN='☁️ محفوظ تلقائياً'}catch(e){SYN='⚠️ ما تحفظش'}ss()},800)}
-function apply(o){if(!o||!o.at||o.at<=(S.at||0))return;try{const t=S.tab;S=Object.assign(S,JSON.parse(o.json));S.tab=t;S.at=o.at;try{localStorage.setItem('tk1',JSON.stringify(S))}catch(e){}R()}catch(e){}}
+function apply(o){if(!o||!o.at||o.at<=(S.at||0))return;try{const t=S.tab;S=Object.assign(S,JSON.parse(o.json));S.tab=t;S.at=o.at;try{localStorage.setItem('tk1',JSON.stringify(S))}catch(e){}R();sched()}catch(e){}}
 (async()=>{try{const c=await claude.use('db');if(!c)return;DB=c;const d=c.doc('app/state');const s=await d.get();if(s.exists)apply(s.data());if(!s.exists||s.data().at<(S.at||0))push();else{SYN='☁️ محفوظ تلقائياً'}ss();d.onSnapshot(sn=>{if(sn.exists&&!sn.metadata.fromCache)apply(sn.data())})}catch(e){}})();
 const $=i=>document.getElementById(i);
 const uid=()=>Date.now()+Math.random();
 const F=t=>t?new Date(t).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}):'—';
 const RP={none:'مرة واحدة',h:'كل ساعة',d:'كل يوم',m:'كل شهر',m2:'كل شهرين',y:'كل سنة'};
 const CAT={bill:'💡 فاتورة',med:'💊 دواء',bday:'🎂 ميلاد',car:'🚗 سيارة',work:'💼 عمل',other:'📌 أخرى'};
+const CC={bill:'#f59e0b',med:'#ef4444',bday:'#ec4899',car:'#0ea5e9',work:'#8b5cf6',other:'#10b981'};
+const em=c=>(CAT[c]||'📌').split(' ')[0];
 const TPL=[['💡 فاتورة الكهرباء','m','bill'],['💧 فاتورة الماء','m','bill'],['🏪 كراء الدكان','m','bill'],['💊 دواء','d','med'],['🎂 عيد ميلاد','y','bday'],['🚗 تأمين السيارة','y','car'],['🚗 الفحص التقني','y','car'],['📱 شحن الهاتف','m','other']];
 function tp(i){const t=TPL[i];$('rn').value=t[0].replace(/^\S+\s/,'');$('rp').value=t[1];$('rc').value=t[2]}
 function speak(t){if(!S.snd||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function G(){S.snd=!S.snd;if(S.snd)speak('تم تفعيل الصوت');save();R()}
-function T(t){S.tab=t;save();R()}
+function T(t){ED=null;S.tab=t;save();M(0);R()}
+function M(o){document.body.classList.toggle('mo',!!o)}
 function adv(d,rp){const x=new Date(d);if(rp=='h')x.setHours(x.getHours()+1);else if(rp=='d')x.setDate(x.getDate()+1);else if(rp=='m')x.setMonth(x.getMonth()+1);else if(rp=='m2')x.setMonth(x.getMonth()+2);else if(rp=='y')x.setFullYear(x.getFullYear()+1);return x}
-function toast(m){speak(m);if(window.Notification&&Notification.permission=='granted')try{new Notification(m)}catch(e){}}
+const TN=[['⏰ منبه',[[880,880,.18,.07],[660,660,.18,.07]],8],['🎵 صاعدة',[[523,523,.15,.03],[659,659,.15,.03],[784,784,.15,.03],[1047,1047,.3,.3]],4],['🔔 جرس',[[1318,1318,.5,.1],[1046,1046,.7,.5]],3],['🚨 صفارة',[[600,1000,.5,0],[1000,600,.5,0]],4],['⚡ نبضات',[[1000,1000,.12,.08],[1000,1000,.12,.08],[1000,1000,.12,.58]],5]];
+let AC=null;
+function pv(i){try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();let t=AC.currentTime+.05;const[,p,r]=TN[i-1];for(let k=0;k<Math.min(r,2);k++)p.forEach(([a,b,d,g])=>{const o=AC.createOscillator(),n=AC.createGain();o.frequency.setValueAtTime(a,t);o.frequency.linearRampToValueAtTime(b,t+d);n.gain.setValueAtTime(.4,t);n.gain.linearRampToValueAtTime(0,t+d);o.connect(n);n.connect(AC.destination);o.start(t);o.stop(t+d);t+=d+g})}catch(e){}}
+/* ===== الإشعارات: كتتبرمج في نظام أندرويد نفسه، وكتجي حتى والهاتف مقفل والتطبيق مسدود ===== */
+const NL=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const hid=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2000000000};
+const SM={v:'انتهت صلاحية الشريحة ',r:'وقت شحن الشريحة ',e:'انتهى رصيد الشحن للشريحة '};
+let sT=null;
+function sched(){const L=NL();if(!L)return;clearTimeout(sT);sT=setTimeout(async()=>{try{const now=new Date(),out=[];
+const add=(k,title,at,tn)=>{if(at>now)out.push({id:hid(k),title,body:'مذكّرتي',channelId:'tone'+(tn||1),schedule:{at,allowWhileIdle:true}})};
+S.r.forEach(r=>{if(!r.on||!r.snd||!r.at)return;let x=new Date(r.at);const n={none:1,h:24,d:30,m:12,m2:6,y:3}[r.rp]||1;for(let i=0;i<n;i++){add(r.id+'r'+i,'تذكير: '+r.n,x,r.tn);x=adv(x,r.rp)}});
+S.d.forEach(d=>{if(!d.x&&d.due&&d.snd&&!d.f&&rem(d)>0)add(d.id+'d','حان موعد دين '+d.n,new Date(d.due),d.tn)});
+S.s.forEach(s=>['v','r','e'].forEach(k=>{if(s[k]&&s.snd&&s['f'+k]!==s[k])add(s.id+k,SM[k]+s.n,new Date(s[k]),s.tn)}));
+const p=await L.getPending();if(p.notifications&&p.notifications.length)await L.cancel({notifications:p.notifications});
+if(out.length)await L.schedule({notifications:out})}catch(e){}},400)}
+async function perm(){const L=NL();if(!L){if(window.Notification)Notification.requestPermission();return}
+try{await L.requestPermissions();for(let i=1;i<=5;i++)await L.createChannel({id:'tone'+i,name:'نغمة '+i+' - '+TN[i-1][0],description:'التنبيهات',importance:5,visibility:1,vibration:true,lights:true,sound:'tone'+i+'.wav'});
+if(L.checkExactNotificationSetting){const e=await L.checkExactNotificationSetting();if(e.exact_alarm!=='granted')await L.changeExactNotificationSetting()}}catch(e){}
+sched()}
+function toast(m){speak(m);if(!NL()&&window.Notification&&Notification.permission=='granted')try{new Notification(m)}catch(e){}}
 function tick(){const n=new Date();let ch=0;
 S.r.forEach(r=>{if(r.on&&r.at&&new Date(r.at)<=n){if(r.snd)toast('تذكير: '+r.n);ch=1;if(r.rp=='none')r.on=false;else{let x=adv(r.at,r.rp),k=0;while(x<=n&&k++<999)x=adv(x,r.rp);r.at=x.toISOString()}}});
 S.d.forEach(d=>{if(!d.x&&d.due&&d.snd&&!d.f&&new Date(d.due)<=n&&rem(d)>0){toast('حان موعد دين '+d.n);d.f=1;ch=1}});
-S.s.forEach(s=>['v','r','e'].forEach(k=>{if(s[k]&&s.snd&&s['f'+k]!==s[k]&&new Date(s[k])<=n){toast(({v:'انتهت صلاحية الشريحة ',r:'وقت شحن الشريحة ',e:'انتهى رصيد الشحن للشريحة '})[k]+s.n);s['f'+k]=s[k];ch=1}}));
+S.s.forEach(s=>['v','r','e'].forEach(k=>{if(s[k]&&s.snd&&s['f'+k]!==s[k]&&new Date(s[k])<=n){toast(SM[k]+s.n);s['f'+k]=s[k];ch=1}}));
 if(ch){save();R()}}
 setInterval(tick,15000);
 const rem=d=>d.total-d.log.reduce((a,l)=>a+l.a,0);
-function R(){['r','d','s','l'].forEach(k=>$('t'+k).className=S.tab==k?'on':'');$('gv').textContent=S.snd?'🔊 الصوت: مفعّل':'🔇 الصوت: ملغى';
+function R(){const[ic,nm,co]=TB[S.tab];$('ttl').textContent=ic+' '+nm;document.documentElement.style.setProperty('--a',co);$('gv').textContent=S.snd?'🔊':'🔇';
+$('dm').innerHTML=Object.entries(TB).map(([k,[i,n,c]])=>`<button class="mi ${S.tab==k?'on':''}" style="--a:${c}" onclick="T('${k}')"><span class="ic">${i}</span>${n}</button>`).join('')+`<hr><button class="mi" style="--a:#10b981" onclick="G()"><span class="ic">${S.snd?'🔊':'🔇'}</span>الصوت: ${S.snd?'مفعّل':'ملغى'}</button><button class="mi" style="--a:#f43f5e" onclick="perm();M(0)"><span class="ic">🔔</span>تفعيل الإشعارات</button>`;
 $('v').innerHTML=S.tab=='r'?vr():S.tab=='d'?vd():S.tab=='l'?vl():vs()}
 const val=i=>$(i).value;
-function vr(){const l=[...S.r].sort((a,b)=>(!a.on)-(!b.on)||new Date(a.at)-new Date(b.at));
-return `<div class="card"><h3>موعد جديد</h3><div class="row"><input id="rn" placeholder="العنوان"><input id="ra" type="datetime-local"></div><div class="row"><select id="rp">${Object.entries(RP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="p" onclick="addR()">إضافة</button></div><div class="row"><select id="rc">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="row">${TPL.map((t,i)=>`<button onclick="tp(${i})">${t[0]}</button>`).join('')}</div><small>التنبيه يعمل والتطبيق مفتوح.</small><div class="row"><button onclick="Notification&&Notification.requestPermission()">تفعيل الإشعارات</button></div></div>`+
-l.map(r=>`<div class="card"><h3>${CAT[r.c]||''} ${esc(r.n)}</h3><div class="${r.on&&new Date(r.at)<new Date()?'late':''}">${F(r.at)}</div><small>${RP[r.rp]} · ${r.on?'نشط':'متوقف/منتهي'}</small><div class="row"><button onclick="tg('r','${r.id}','on')">${r.on?'إيقاف':'تشغيل'}</button><button onclick="tg('r','${r.id}','snd')">${r.snd?'🔊 صوت: مفعّل':'🔇 صوت: ملغى'}</button><button class="d" onclick="del('r','${r.id}')">حذف</button></div></div>`).join('')}
-function addR(){if(!val('rn')||!val('ra'))return;S.r.push({id:uid(),n:val('rn'),at:new Date(val('ra')).toISOString(),rp:val('rp'),c:val('rc'),on:true,snd:true});save();R()}
-function vd(){return `<div class="card"><h3>دين جديد</h3><div class="row"><input id="dn" placeholder="الاسم"><input id="dt" type="number" placeholder="المبلغ"></div><div class="row"><input id="dd" type="datetime-local"><button class="p" onclick="addD()">إضافة</button></div></div>`+
-S.d.map(d=>`<div class="card"><h3>${esc(d.n)} ${d.x?'<small>(ملغى)</small>':''}</h3>المبلغ: ${d.total} · <b>الباقي: ${rem(d)}</b><br><small>${d.due?'الموعد: '+F(d.due):''} ${d.log.map(l=>`<br>${l.t=='p'?'دفع':'نقص'} ${l.a} — ${new Date(l.d).toLocaleDateString('ar-MA')}`).join('')}</small>
-<div class="row"><input id="a${d.id}" type="number" placeholder="المبلغ"><button onclick="lg('${d.id}','p')">دفع</button><button onclick="lg('${d.id}','c')">نقص</button></div>
-<div class="row"><button onclick="tg('d','${d.id}','x')">${d.x?'استرجاع':'إلغاء'}</button><button onclick="tg('d','${d.id}','snd')">${d.snd?'🔊 مفعّل':'🔇 ملغى'}</button><button class="d" onclick="del('d','${d.id}')">حذف</button></div></div>`).join('')}
-function addD(){if(!val('dn')||!val('dt'))return;S.d.push({id:uid(),n:val('dn'),total:+val('dt'),log:[],due:val('dd')?new Date(val('dd')).toISOString():'',snd:true,x:false});save();R()}
+const lt=t=>{if(!t)return'';const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+let ED=null;
+const gE=()=>ED&&ED.t==S.tab?S[S.tab].find(x=>x.id==ED.id):null;
+function ed(t,id){ED={t,id};R();scrollTo(0,0)}
+function xe(){ED=null;R()}
+const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k==v?' selected':''}>${l}</option>`).join('');
+const tsel=v=>`<div class="row"><select id="tn" onchange="pv(+this.value)">${TN.map((t,i)=>`<option value="${i+1}"${(v||1)==i+1?' selected':''}>🎶 ${t[0]}</option>`).join('')}</select><button onclick="pv(+$('tn').value)">▶️ تجربة النغمة</button></div>`;
+const fb=(E,fn)=>`<div class="row"><button class="p" onclick="${fn}()">${E?'💾 حفظ التعديل':'إضافة'}</button>${E?'<button onclick="xe()">إلغاء</button>':''}</div>`;
+const eb=(t,id)=>`<button onclick="ed('${t}','${id}')">✏️ تعديل</button>`;
+const hd=(E,i,a,b)=>`<h3><span class="ic">${E?'✏️':i}</span>${E?a:b}</h3>`;
+function vr(){const E=gE(),l=[...S.r].sort((a,b)=>(!a.on)-(!b.on)||new Date(a.at)-new Date(b.at));
+return `<div class="card">${hd(E,'➕','تعديل الموعد','موعد جديد')}<div class="row"><input id="rn" placeholder="العنوان" value="${E?esc(E.n):''}"><input id="ra" type="datetime-local" value="${E?lt(E.at):''}"></div><div class="row"><select id="rp">${opts(RP,E&&E.rp)}</select><select id="rc">${opts(CAT,E&&E.c)}</select></div>${tsel(E&&E.tn)}${fb(E,'addR')}${E?'':`<div class="row chips">${TPL.map((t,i)=>`<button onclick="tp(${i})">${t[0]}</button>`).join('')}</div>`}<small>التنبيه كيجي حتى والهاتف مقفل (فنسخة APK).</small></div>`+
+l.map(r=>`<div class="card" style="--a:${CC[r.c]||'#10b981'}"><h3><span class="ic">${em(r.c)}</span>${esc(r.n)}</h3><div class="${r.on&&new Date(r.at)<new Date()?'late':''}">${F(r.at)}</div><small>${RP[r.rp]} · ${r.on?'نشط':'متوقف/منتهي'} · 🎶 ${TN[(r.tn||1)-1][0]}</small><div class="row">${eb('r',r.id)}<button onclick="tg('r','${r.id}','on')">${r.on?'⏸ إيقاف':'▶️ تشغيل'}</button><button onclick="tg('r','${r.id}','snd')">${r.snd?'🔊 صوت: مفعّل':'🔇 صوت: ملغى'}</button><button class="d" onclick="del('r','${r.id}')">🗑 حذف</button></div></div>`).join('')}
+function addR(){if(!val('rn')||!val('ra'))return;const o={n:val('rn'),at:new Date(val('ra')).toISOString(),rp:val('rp'),c:val('rc'),tn:+val('tn')},E=gE();if(E){Object.assign(E,o,{on:true,f:0});ED=null}else S.r.push(Object.assign(o,{id:uid(),on:true,snd:true}));save();R()}
+function vd(){const E=gE();return `<div class="card">${hd(E,'➕','تعديل الدين','دين جديد')}<div class="row"><input id="dn" placeholder="الاسم" value="${E?esc(E.n):''}"><input id="dt" type="number" placeholder="المبلغ" value="${E?E.total:''}"></div><div class="row"><input id="dd" type="datetime-local" value="${E?lt(E.due):''}"></div>${tsel(E&&E.tn)}${fb(E,'addD')}</div>`+
+S.d.map(d=>`<div class="card"><h3><span class="ic">💰</span>${esc(d.n)} ${d.x?'<small>(ملغى)</small>':''}</h3>المبلغ: ${d.total} · <b>الباقي: ${rem(d)}</b><br><small>${d.due?'الموعد: '+F(d.due):''} · 🎶 ${TN[(d.tn||1)-1][0]} ${d.log.map(l=>`<br>${l.t=='p'?'دفع':'نقص'} ${l.a} — ${new Date(l.d).toLocaleDateString('ar-MA')}`).join('')}</small>
+<div class="row"><input id="a${d.id}" type="number" placeholder="المبلغ"><button onclick="lg('${d.id}','p')">✅ دفع</button><button onclick="lg('${d.id}','c')">➖ نقص</button></div>
+<div class="row">${eb('d',d.id)}<button onclick="tg('d','${d.id}','x')">${d.x?'↩️ استرجاع':'🚫 إلغاء'}</button><button onclick="tg('d','${d.id}','snd')">${d.snd?'🔊 مفعّل':'🔇 ملغى'}</button><button class="d" onclick="del('d','${d.id}')">🗑 حذف</button></div></div>`).join('')}
+function addD(){if(!val('dn')||!val('dt'))return;const o={n:val('dn'),total:+val('dt'),due:val('dd')?new Date(val('dd')).toISOString():'',tn:+val('tn')},E=gE();if(E){Object.assign(E,o,{f:0});ED=null}else S.d.push(Object.assign(o,{id:uid(),log:[],snd:true,x:false}));save();R()}
 function lg(id,t){const d=S.d.find(x=>x.id==id),a=+$('a'+id).value;if(!a)return;d.log.push({t,a,d:Date.now()});save();R()}
-function vs(){const dt=(k,l)=>`<label><small>${l}</small><input id="${k}" type="datetime-local"></label>`;
-return `<div class="card"><h3>شريحة جديدة</h3><div class="row"><input id="sn" placeholder="اسم/رقم الشريحة"></div><div class="row">${dt('sv','انتهاء الصلاحية')}${dt('sr','وقت الشحن')}${dt('se','انتهاء الشحن')}</div><button class="p" onclick="addS()">إضافة</button></div>`+
-S.s.map(s=>`<div class="card"><h3>${esc(s.n)}</h3>${[['v','الصلاحية تنتهي'],['r','وقت الشحن'],['e','الشحن ينتهي']].map(([k,l])=>`<div>${l}: <span class="${s[k]&&new Date(s[k])<new Date()?'late':''}">${F(s[k])}</span></div>`).join('')}<div class="row"><button onclick="tg('s','${s.id}','snd')">${s.snd?'🔊 مفعّل':'🔇 ملغى'}</button><button class="d" onclick="del('s','${s.id}')">حذف</button></div></div>`).join('')}
-function addS(){if(!val('sn'))return;const c=k=>val(k)?new Date(val(k)).toISOString():'';S.s.push({id:uid(),n:val('sn'),v:c('sv'),r:c('sr'),e:c('se'),snd:true});save();R()}
-function vl(){return `<div class="card"><h3>قائمة (مشتريات / مهام)</h3><div class="row"><input id="li" placeholder="شنو خاصك؟"><button class="p" onclick="addL()">إضافة</button></div></div>`+S.l.map(x=>`<div class="card row"><button onclick="tgl('${x.id}')">${x.k?'✅':'⬜'}</button><span style="flex:3;${x.k?'text-decoration:line-through;opacity:.6':''}">${esc(x.n)}</span><button class="d" onclick="del('l','${x.id}')">حذف</button></div>`).join('')+`<div class="card"><h3>نسخة احتياطية</h3><div class="row"><button onclick="bk()">نسخ البيانات</button><button onclick="rs()">استرجاع</button></div><textarea id="bx" rows="3" style="width:100%" placeholder="الصق هنا للاسترجاع"></textarea></div>`}
-function addL(){if(!val('li'))return;S.l.push({id:uid(),n:val('li'),k:false});save();R()}
+function vs(){const E=gE(),dt=(k,l,v)=>`<label><small>${l}</small><input id="${k}" type="datetime-local" value="${lt(v)}"></label>`;
+return `<div class="card">${hd(E,'➕','تعديل الشريحة','شريحة جديدة')}<div class="row"><input id="sn" placeholder="اسم/رقم الشريحة" value="${E?esc(E.n):''}"></div><div class="row">${dt('sv','انتهاء الصلاحية',E&&E.v)}${dt('sr','وقت الشحن',E&&E.r)}${dt('se','انتهاء الشحن',E&&E.e)}</div>${tsel(E&&E.tn)}${fb(E,'addS')}</div>`+
+S.s.map(s=>`<div class="card"><h3><span class="ic">📱</span>${esc(s.n)}</h3>${[['v','الصلاحية تنتهي'],['r','وقت الشحن'],['e','الشحن ينتهي']].map(([k,l])=>`<div>${l}: <span class="${s[k]&&new Date(s[k])<new Date()?'late':''}">${F(s[k])}</span></div>`).join('')}<small>🎶 ${TN[(s.tn||1)-1][0]}</small><div class="row">${eb('s',s.id)}<button onclick="tg('s','${s.id}','snd')">${s.snd?'🔊 مفعّل':'🔇 ملغى'}</button><button class="d" onclick="del('s','${s.id}')">🗑 حذف</button></div></div>`).join('')}
+function addS(){if(!val('sn'))return;const c=k=>val(k)?new Date(val(k)).toISOString():'',o={n:val('sn'),v:c('sv'),r:c('sr'),e:c('se'),tn:+val('tn')},E=gE();if(E){Object.assign(E,o,{fv:'',fr:'',fe:''});ED=null}else S.s.push(Object.assign(o,{id:uid(),snd:true}));save();R()}
+function vl(){const E=gE();return `<div class="card">${hd(E,'🛒','تعديل العنصر','قائمة (مشتريات / مهام)')}<div class="row"><input id="li" placeholder="شنو خاصك؟" value="${E?esc(E.n):''}">${fb(E,'addL')}</div></div>`+S.l.map(x=>`<div class="card row"><button onclick="tgl('${x.id}')">${x.k?'✅':'⬜'}</button><span style="flex:3;${x.k?'text-decoration:line-through;opacity:.6':''}">${esc(x.n)}</span><button onclick="ed('l','${x.id}')">✏️</button><button class="d" onclick="del('l','${x.id}')">🗑</button></div>`).join('')+`<div class="card" style="--a:#06b6d4"><h3><span class="ic">💾</span>نسخة احتياطية</h3><div class="row"><button onclick="bk()">نسخ البيانات</button><button onclick="rs()">استرجاع</button></div><textarea id="bx" rows="3" style="width:100%" placeholder="الصق هنا للاسترجاع"></textarea></div>`}
+function addL(){if(!val('li'))return;const E=gE();if(E){E.n=val('li');ED=null}else S.l.push({id:uid(),n:val('li'),k:false});save();R()}
 function tgl(id){const o=S.l.find(x=>x.id==id);o.k=!o.k;save();R()}
 function bk(){const b=$('bx');b.value=JSON.stringify(S);b.select();try{navigator.clipboard.writeText(b.value)}catch(e){}}
 function rs(){try{const o=JSON.parse($('bx').value);if(confirm('استرجاع البيانات؟')){S=Object.assign(S,o);save();R()}}catch(e){}}
 function tg(a,id,k){const o=S[a].find(x=>x.id==id);o[k]=!o[k];if(k=='on'||k=='x')o.f=0;save();R()}
 function del(a,id){if(!confirm('حذف؟'))return;S[a]=S[a].filter(x=>x.id!=id);save();R()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
-R();tick();
+R();tick();if(NL())perm();
 </script></body></html>
